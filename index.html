@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>후쿠오카 가족여행 보드</title>
+  <style>
+    :root {
+      --bg: #f8f6f1;
+      --surface: #ffffff;
+      --surface-soft: #f2f5f8;
+      --text: #1c2430;
+      --muted: #556171;
+      --line: #e4e8ee;
+      --accent: #0e6ba8;
+      --accent-soft: #e8f3fb;
+      --warm: #b45309;
+      --warm-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius: 18px;
+      --shadow: 0 2px 10px rgba(28, 36, 48, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      box-shadow: var(--shadow);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .meta-box {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .meta-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .meta-val {
+      margin-top: 2px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Tabs */
+    .tabs-wrap {
+      margin: 16px 0 14px;
+      min-width: 0;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn:active { transform: scale(0.97); }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .card-desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Summary compare row */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .summary-card.ke {
+      background: #f2f8fd;
+      border-color: #c5dff2;
+    }
+    .summary-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tag-low { background: var(--ok-soft); color: var(--ok); }
+    .tag-ke { background: var(--accent-soft); color: var(--accent); }
+    .summary-price {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-sub {
+      margin-top: 2px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .summary-time {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Flight list (readable on mobile + wide) */
+    .flight-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .flight-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 12px;
+      border-top: 1px solid var(--line);
+    }
+    .flight-row:first-child { border-top: none; }
+    .flight-row.highlight {
+      background: #f5faff;
+      border-radius: 12px;
+    }
+    .airline {
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+    .pill.ke { background: var(--accent-soft); color: var(--accent); }
+    .pill.low { background: var(--ok-soft); color: var(--ok); }
+    .times {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .price-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .total-won {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .per-won {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Callout */
+    .note-box {
+      background: var(--warm-soft);
+      color: #6b3406;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+    .note-box strong { color: #542804; }
+
+    /* Action Link */
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      margin-top: 14px;
+    }
+    .cta-btn.secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    /* Day schedule */
+    .day-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .day-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .day-date {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .day-item {
+      padding: 8px 0;
+      border-top: 1px dashed var(--line);
+      font-size: 15px;
+    }
+    .day-item:first-of-type { border-top: none; }
+    .day-empty {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Empty / placeholder */
+    .info-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 15px;
+    }
+    .info-list li { margin-bottom: 8px; }
+
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .meta-grid { grid-template-columns: 1fr; gap: 8px; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .day-list { grid-template-columns: 1fr; }
+      .flight-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+      }
+      .times-desktop { display: none; }
+      .times-mobile { display: block; }
+      h1 { font-size: 22px; }
+      .summary-price { font-size: 21px; }
+    }
+    @media (min-width: 641px) {
+      .times-mobile { display: none; }
+      .hero { padding: 26px 26px 22px; }
+      .card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>후쿠오카 가족여행 보드</h1>
+          <p class="subtitle">가족분들이 편하게 열어 보실 수 있는 여행 정보 정리 페이지예요.</p>
+        </div>
+        <span class="badge">업데이트: 2026.12.25</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">일정</div>
+          <div class="meta-val">1월 14일(목) ~ 17일(일) · 3박 4일</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">인원 · 출발</div>
+          <div class="meta-val">성인 4명 · 인천(ICN) 직항</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">현재 단계</div>
+          <div class="meta-val">항공권 비교 중</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs-wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="flights" role="tab" aria-selected="true">항공권 비교</button>
+        <button class="tab-btn" type="button" data-tab="schedule" role="tab" aria-selected="false">3박 4일 일정</button>
+        <button class="tab-btn" type="button" data-tab="hotel" role="tab" aria-selected="false">숙소 후보</button>
+        <button class="tab-btn" type="button" data-tab="notice" role="tab" aria-selected="false">안내·메모</button>
+      </div>
+    </div>
+
+    <!-- 1. 항공권 비교 -->
+    <section class="panel active" id="panel-flights">
+      <div class="compare-grid">
+        <div class="summary-card">
+          <span class="summary-tag tag-low">가장 저렴한 조합</span>
+          <div class="summary-price">1,785,219원</div>
+          <div class="summary-sub">4인 총액 · 1인 약 446,305원</div>
+          <div class="summary-time">1/14(목) 에어서울 14:25 출발<br>1/17(일) 트리니티 09:20 귀국</div>
+        </div>
+        <div class="summary-card ke">
+          <span class="summary-tag tag-ke">대한항공 최저가 (수하물 포함)</span>
+          <div class="summary-price">2,128,400원</div>
+          <div class="summary-sub">4인 총액 · 1인 532,100원 (차이 +343,181원)</div>
+          <div class="summary-time">1/14(목) 대한항공 13:10 출발<br>1/17(일) 대한항공 08:35 귀국</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>직항 최저가순 비교 (세금·수수료 포함)</h2>
+        <p class="card-desc">목요일 저녁(17:25 이후) 출발편과 일요일 새벽편은 제외하고 정리했어요. 기준 시각: 2026-12-25 19:50</p>
+
+        <div class="flight-table">
+          <div class="flight-row highlight">
+            <div>
+              <div class="airline">에어서울 + 트리니티항공 <span class="pill low">최저가</span></div>
+              <div class="times times-mobile">목 14:25→15:55 · 일 09:20→10:50</div>
+              <div class="times times-desktop">함께 예약된 다구간 항공권</div>
+            </div>
+            <div class="times times-desktop">목 14:25 → 15:55<br>일 09:20 → 10:50</div>
+            <div class="price-col">
+              <div class="total-won">1,785,219원</div>
+              <div class="per-won">1인 약 446,305원</div>
+            </div>
+          </div>
+
+          <div class="flight-row">
+            <div>
+              <div class="airline">에어서울 + 제주항공</div>
+              <div class="times times-mobile">목 14:25→15:55 · 일 08:55→10:30</div>
+              <div class="times times-desktop">함께 예약된 다구간 항공권</div>
+            </div>
+            <div class="times times-desktop">목 14:25 → 15:55<br>일 08:55 → 10:30</div>
+            <div class="price-col">
+              <div class="total-won">1,832,962원</div>
+              <div class="per-won">1인 약 458,241원</div>
+            </div>
+          </div>
+
+          <div class="flight-row">
+            <div>
+              <div class="airline">제주항공</div>
+              <div class="times times-mobile">목 15:20→16:50 · 일 귀국편 선택</div>
+              <div class="times times-desktop">귀국편 시간 선택 필요</div>
+            </div>
+            <div class="times times-desktop">목 15:20 → 16:50<br>일 귀국편 선택</div>
+            <div class="price-col">
+              <div class="total-won">1,871,899원~</div>
+              <div class="per-won">1인 약 467,975원~</div>
+            </div>
+          </div>
+
+          <div class="flight-row">
+            <div>
+              <div class="airline">트리니티항공 <span class="pill">구 티웨이</span></div>
+              <div class="times times-mobile">목 14:45→16:20 · 일 귀국편 선택</div>
+              <div class="times times-desktop">귀국편 시간 선택 필요</div>
+            </div>
+            <div class="times times-desktop">목 14:45 → 16:20<br>일 귀국편 선택</div>
+            <div class="price-col">
+              <div class="total-won">1,882,400원~</div>
+              <div class="per-won">1인 약 470,600원~</div>
+            </div>
+          </div>
+
+          <div class="flight-row">
+            <div>
+              <div class="airline">진에어</div>
+              <div class="times times-mobile">목 15:40→17:05 · 일 귀국편 선택</div>
+              <div class="times times-desktop">귀국편 시간 선택 필요</div>
+            </div>
+            <div class="times times-desktop">목 15:40 → 17:05<br>일 귀국편 선택</div>
+            <div class="price-col">
+              <div class="total-won">1,979,200원~</div>
+              <div class="per-won">1인 약 494,800원~</div>
+            </div>
+          </div>
+
+          <div class="flight-row">
+            <div>
+              <div class="airline">에어서울 <span class="pill">왕복</span></div>
+              <div class="times times-mobile">목 14:25→15:55 · 일 10:30→12:05</div>
+              <div class="times times-desktop">동일 항공사 왕복</div>
+            </div>
+            <div class="times times-desktop">목 14:25 → 15:55<br>일 10:30 → 12:05</div>
+            <div class="price-col">
+              <div class="total-won">1,994,901원</div>
+              <div class="per-won">1인 약 498,725원</div>
+            </div>
+          </div>
+
+          <div class="flight-row highlight">
+            <div>
+              <div class="airline">대한항공 <span class="pill ke">왕복 최저</span></div>
+              <div class="times times-mobile">목 13:10→14:40 · 일 08:35→10:10</div>
+              <div class="times times-desktop">수하물 포함 · KE 779 등</div>
+            </div>
+            <div class="times times-desktop">목 13:10 → 14:40<br>일 08:35 → 10:10</div>
+            <div class="price-col">
+              <div class="total-won">2,128,400원</div>
+              <div class="per-won">1인 532,100원</div>
+            </div>
+          </div>
+
+          <div class="flight-row">
+            <div>
+              <div class="airline">대한항공 <span class="pill ke">오전 여유</span></div>
+              <div class="times times-mobile">목 13:10→14:40 · 일 10:30→12:00</div>
+              <div class="times times-desktop">수하물 포함 · 여유 있는 귀국</div>
+            </div>
+            <div class="times times-desktop">목 13:10 → 14:40<br>일 10:30 → 12:00</div>
+            <div class="price-col">
+              <div class="total-won">2,273,600원</div>
+              <div class="per-won">1인 568,400원</div>
+            </div>
+          </div>
+
+          <div class="flight-row">
+            <div>
+              <div class="airline">대한항공 <span class="pill ke">오후 귀국</span></div>
+              <div class="times times-mobile">목 13:10→14:40 · 일 13:45→15:10</div>
+              <div class="times times-desktop">수하물 포함 · 점심 이후 귀국</div>
+            </div>
+            <div class="times times-desktop">목 13:10 → 14:40<br>일 13:45 → 15:10</div>
+            <div class="price-col">
+              <div class="total-won">2,285,600원</div>
+              <div class="per-won">1인 571,400원</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>알아두실 점</strong><br>
+          • <strong>트리니티항공(Trinity Airways)</strong>은 2026년 9월 10일부터 바뀐 티웨이항공의 새 이름이에요.<br>
+          • 저가항공(LCC) 기본 운임은 <strong>위탁수하물·좌석 지정 비용이 별도</strong>로 붙을 수 있어, 대한항공(기본 수하물 포함)과의 실제 체감 차이는 1인 8.5만 원보다 줄어들 수 있어요.<br>
+          • 항공권 가격은 조회 시점에 따라 달라질 수 있어요.
+        </div>
+
+        <a class="cta-btn" href="https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAxLTE0agcIARIDSUNOcgcIARIDRlVLGh4SCjIwMjctMDEtMTdqBwgBEgNGVUtyBwgBEgNJQ05AAUABQAFAAUgBcAGCAQsI____________AZgBAQ&tfu=EgoIABAAGAAgAigB&hl=ko&curr=KRW" target="_blank" rel="noopener">Google 항공편에서 실시간 가격 보기</a>
+      </div>
+    </section>
+
+    <!-- 2. 일정 -->
+    <section class="panel" id="panel-schedule">
+      <div class="card">
+        <h2>3박 4일 일정 (초안)</h2>
+        <p class="card-desc">항공권 시간이 정해지면 도착·귀국 시간에 맞춰 채워 올릴 예정이에요.</p>
+        <div class="day-list">
+          <div class="day-card">
+            <div class="day-head">
+              <span class="day-title">1일차</span>
+              <span class="day-date">1월 14일(목)</span>
+            </div>
+            <div class="day-item">인천국제공항 출발 → 후쿠오카 공항 도착</div>
+            <div class="day-item day-empty">숙소 체크인 및 저녁 식사 (확정 후 추가)</div>
+          </div>
+          <div class="day-card">
+            <div class="day-head">
+              <span class="day-title">2일차</span>
+              <span class="day-date">1월 15일(금)</span>
+            </div>
+            <div class="day-item day-empty">가고 싶은 곳·맛집 가족 의견 받아서 채울 예정</div>
+          </div>
+          <div class="day-card">
+            <div class="day-head">
+              <span class="day-title">3일차</span>
+              <span class="day-date">1월 16일(토)</span>
+            </div>
+            <div class="day-item day-empty">자유 일정 · 쇼핑/온천/근교 후보 정리 예정</div>
+          </div>
+          <div class="day-card">
+            <div class="day-head">
+              <span class="day-title">4일차</span>
+              <span class="day-date">1월 17일(일)</span>
+            </div>
+            <div class="day-item">후쿠오카 공항 출발 → 인천국제공항 도착</div>
+            <div class="day-item day-empty">귀국편 시간에 맞춰 아침 동선 정리 예정</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 숙소 -->
+    <section class="panel" id="panel-hotel">
+      <div class="card">
+        <h2>숙소 후보</h2>
+        <p class="card-desc">아직 숙소는 정해지지 않았어요. 하카타역/텐진 중 편한 지역과 예산을 정하면 후보를 비교표로 올려 둘게요.</p>
+        <ul class="info-list">
+          <li><strong>하카타역 주변</strong>: 공항 이동·기차·근교 투어(유후인/다자이후 등)에 편리해요.</li>
+          <li><strong>텐진 주변</strong>: 쇼핑·맛집·산책 동선이 좋아 저녁 시간 보내기 편해요.</li>
+          <li><strong>객실 형태</strong>: 성인 4명이라 트윈 2실 또는 4인 패밀리룸 기준으로 찾을 예정이에요.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. 안내·메모 -->
+    <section class="panel" id="panel-notice">
+      <div class="card">
+        <h2>가족 톡방 안내</h2>
+        <ul class="info-list">
+          <li>이 페이지는 항공권·숙소·일정이 바뀔 때마다 계속 최신 정보로 업데이트돼요.</li>
+          <li>링크를 다시 열면 언제든 최신 내용을 확인하실 수 있어요.</li>
+          <li>원하시는 출발 시간대나 가고 싶은 장소가 있으면 가족 톡방에 편하게 남겨 주세요!</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      후쿠오카 가족여행 보드 · 2026-12-25 19:50 기준<br>
+      항공권 요금은 실시간 변동될 수 있습니다.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.tab-btn');
+      var panels = document.querySelectorAll('.panel');
+      var KEY = 'fk_active_tab';
+
+      function activate(name) {
+        for (var i = 0; i < btns.length; i++) {
+          var isActive = btns[i].getAttribute('data-tab') === name;
+          btns[i].classList.toggle('active', isActive);
+          btns[i].setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+        for (var j = 0; j < panels.length; j++) {
+          panels[j].classList.toggle('active', panels[j].id === 'panel-' + name);
+        }
+      }
+
+      try {
+        var saved = sessionStorage.getItem(KEY);
+        if (saved && document.getElementById('panel-' + saved)) activate(saved);
+      } catch (e) {}
+
+      for (var k = 0; k < btns.length; k++) {
+        btns[k].addEventListener('click', function () {
+          var t = this.getAttribute('data-tab');
+          activate(t);
+          try { sessionStorage.setItem(KEY, t); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
